@@ -1,0 +1,2836 @@
+{
+  "contract_version": "1.0",
+  "schemas": {
+    "BriefContext": {
+      "$defs": {
+        "Headline": {
+          "additionalProperties": false,
+          "description": "One news headline from info-mcp.",
+          "properties": {
+            "published": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Published"
+            },
+            "source": {
+              "maxLength": 80,
+              "title": "Source",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 300,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            },
+            "url": {
+              "maxLength": 2000,
+              "pattern": "^https?://",
+              "title": "Url",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "source",
+            "url",
+            "published"
+          ],
+          "title": "Headline",
+          "type": "object"
+        },
+        "LogEntry": {
+          "additionalProperties": false,
+          "description": "One logged project session.",
+          "properties": {
+            "id": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Id"
+            },
+            "tags": {
+              "items": {
+                "maxLength": 30,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 10,
+              "title": "Tags",
+              "type": "array"
+            },
+            "text": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Text",
+              "type": "string"
+            },
+            "ts": {
+              "format": "date-time",
+              "title": "Ts",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ts",
+            "text"
+          ],
+          "title": "LogEntry",
+          "type": "object"
+        },
+        "RobotStatus": {
+          "additionalProperties": false,
+          "description": "Telemetry snapshot published at 10 Hz.",
+          "properties": {
+            "battery_pct": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Battery Pct",
+              "type": "integer"
+            },
+            "battery_v": {
+              "maximum": 20,
+              "minimum": 0,
+              "title": "Battery V",
+              "type": "number"
+            },
+            "camera_ok": {
+              "title": "Camera Ok",
+              "type": "boolean"
+            },
+            "cpu_temp_c": {
+              "maximum": 125,
+              "minimum": -40,
+              "title": "Cpu Temp C",
+              "type": "number"
+            },
+            "distance_cm": {
+              "anyOf": [
+                {
+                  "maximum": 500,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Distance Cm"
+            },
+            "estop_reason": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estop Reason"
+            },
+            "grayscale": {
+              "anyOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "maximum": 4095,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "maximum": 4095,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "maximum": 4095,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grayscale"
+            },
+            "lease_active": {
+              "title": "Lease Active",
+              "type": "boolean"
+            },
+            "pan_deg": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Pan Deg",
+              "type": "number"
+            },
+            "safety_state": {
+              "$ref": "#/$defs/SafetyState"
+            },
+            "steer_deg": {
+              "maximum": 45,
+              "minimum": -45,
+              "title": "Steer Deg",
+              "type": "number"
+            },
+            "tilt_deg": {
+              "maximum": 70,
+              "minimum": -45,
+              "title": "Tilt Deg",
+              "type": "number"
+            },
+            "ts": {
+              "format": "date-time",
+              "title": "Ts",
+              "type": "string"
+            },
+            "uptime_s": {
+              "minimum": 0,
+              "title": "Uptime S",
+              "type": "integer"
+            },
+            "v": {
+              "default": "1.0",
+              "pattern": "^\\d+\\.\\d+$",
+              "title": "V",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ts",
+            "safety_state",
+            "estop_reason",
+            "battery_v",
+            "battery_pct",
+            "distance_cm",
+            "grayscale",
+            "pan_deg",
+            "tilt_deg",
+            "steer_deg",
+            "camera_ok",
+            "cpu_temp_c",
+            "lease_active",
+            "uptime_s"
+          ],
+          "title": "RobotStatus",
+          "type": "object"
+        },
+        "SafetyState": {
+          "description": "States of the safety daemon's state machine.",
+          "enum": [
+            "boot",
+            "locked",
+            "ready",
+            "moving",
+            "estop",
+            "shutting_down"
+          ],
+          "title": "SafetyState",
+          "type": "string"
+        },
+        "Section": {
+          "description": "Sections of the morning brief.",
+          "enum": [
+            "health",
+            "news",
+            "weather",
+            "project"
+          ],
+          "title": "Section",
+          "type": "string"
+        },
+        "WeatherSummary": {
+          "additionalProperties": false,
+          "description": "Today's weather from Open-Meteo.",
+          "properties": {
+            "condition": {
+              "maxLength": 60,
+              "title": "Condition",
+              "type": "string"
+            },
+            "high_c": {
+              "maximum": 60,
+              "minimum": -60,
+              "title": "High C",
+              "type": "number"
+            },
+            "low_c": {
+              "maximum": 60,
+              "minimum": -60,
+              "title": "Low C",
+              "type": "number"
+            },
+            "precip_pct": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Precip Pct",
+              "type": "integer"
+            },
+            "temp_c": {
+              "maximum": 60,
+              "minimum": -60,
+              "title": "Temp C",
+              "type": "number"
+            }
+          },
+          "required": [
+            "temp_c",
+            "high_c",
+            "low_c",
+            "condition",
+            "precip_pct"
+          ],
+          "title": "WeatherSummary",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Everything context_gather collected; missing sections are listed, not invented.",
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "headlines": {
+          "items": {
+            "$ref": "#/$defs/Headline"
+          },
+          "maxItems": 10,
+          "title": "Headlines",
+          "type": "array"
+        },
+        "health": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RobotStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_sessions": {
+          "items": {
+            "$ref": "#/$defs/LogEntry"
+          },
+          "maxItems": 5,
+          "title": "Last Sessions",
+          "type": "array"
+        },
+        "missing": {
+          "items": {
+            "$ref": "#/$defs/Section"
+          },
+          "maxItems": 4,
+          "title": "Missing",
+          "type": "array"
+        },
+        "next_steps": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Next Steps",
+          "type": "array"
+        },
+        "weather": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WeatherSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "date",
+        "health",
+        "headlines",
+        "weather",
+        "last_sessions",
+        "next_steps"
+      ],
+      "title": "BriefContext",
+      "type": "object"
+    },
+    "BriefScript": {
+      "$defs": {
+        "Section": {
+          "description": "Sections of the morning brief.",
+          "enum": [
+            "health",
+            "news",
+            "weather",
+            "project"
+          ],
+          "title": "Section",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "brief_writer output. ScriptValidator enforces plain text and ≤ 230 words.",
+      "properties": {
+        "sections_covered": {
+          "items": {
+            "$ref": "#/$defs/Section"
+          },
+          "maxItems": 4,
+          "title": "Sections Covered",
+          "type": "array"
+        },
+        "text": {
+          "maxLength": 1800,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "word_count": {
+          "minimum": 0,
+          "title": "Word Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text",
+        "word_count",
+        "sections_covered"
+      ],
+      "title": "BriefScript",
+      "type": "object"
+    },
+    "ConfirmGrant": {
+      "additionalProperties": false,
+      "description": "Proof that the user said \"yes\" to driving, captured by the pre-router.",
+      "properties": {
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "issued_at": {
+          "format": "date-time",
+          "title": "Issued At",
+          "type": "string"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "skill": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Skill",
+          "type": "string"
+        },
+        "utterance_id": {
+          "format": "uuid",
+          "title": "Utterance Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issued_at",
+        "expires_at",
+        "session_id",
+        "skill",
+        "utterance_id"
+      ],
+      "title": "ConfirmGrant",
+      "type": "object"
+    },
+    "ConsentGrant": {
+      "additionalProperties": false,
+      "description": "Proof that the person in ``track_id`` said yes to being remembered as ``name``.",
+      "properties": {
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "issued_at": {
+          "format": "date-time",
+          "title": "Issued At",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "track_id": {
+          "minimum": 0,
+          "title": "Track Id",
+          "type": "integer"
+        },
+        "utterance_id": {
+          "format": "uuid",
+          "title": "Utterance Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issued_at",
+        "expires_at",
+        "session_id",
+        "track_id",
+        "name",
+        "utterance_id"
+      ],
+      "title": "ConsentGrant",
+      "type": "object"
+    },
+    "Detection": {
+      "additionalProperties": false,
+      "description": "scene_judge's verdict for one frame.",
+      "properties": {
+        "bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bbox"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "frame_id": {
+          "format": "uuid",
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "location_hint": {
+          "maxLength": 120,
+          "title": "Location Hint",
+          "type": "string"
+        },
+        "present": {
+          "title": "Present",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "frame_id",
+        "present",
+        "confidence",
+        "bbox",
+        "location_hint"
+      ],
+      "title": "Detection",
+      "type": "object"
+    },
+    "EgressGrant": {
+      "additionalProperties": false,
+      "description": "Lets find frames go to a cloud vision model. Lifetime = find budget + 30 s.",
+      "properties": {
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "issued_at": {
+          "format": "date-time",
+          "title": "Issued At",
+          "type": "string"
+        },
+        "purposes": {
+          "items": {
+            "enum": [
+              "find_scan",
+              "find_verify"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Purposes",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "skill": {
+          "const": "find_object",
+          "title": "Skill",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issued_at",
+        "expires_at",
+        "session_id",
+        "skill",
+        "purposes"
+      ],
+      "title": "EgressGrant",
+      "type": "object"
+    },
+    "EnrollResult": {
+      "$defs": {
+        "EnrollOutcome": {
+          "description": "Result of ``enroll_face`` / ``confirm_identity``.",
+          "enum": [
+            "enrolled",
+            "merged",
+            "not_matched",
+            "track_lost",
+            "low_quality",
+            "gallery_full",
+            "disabled",
+            "denied"
+          ],
+          "title": "EnrollOutcome",
+          "type": "string"
+        },
+        "PersonRole": {
+          "description": "Role of a gallery person. Owner is set only from the dashboard.",
+          "enum": [
+            "owner",
+            "guest"
+          ],
+          "title": "PersonRole",
+          "type": "string"
+        },
+        "PersonSummary": {
+          "additionalProperties": false,
+          "description": "The only identity shape that leaves the Pi.",
+          "properties": {
+            "first_seen": {
+              "format": "date-time",
+              "title": "First Seen",
+              "type": "string"
+            },
+            "last_seen": {
+              "format": "date-time",
+              "title": "Last Seen",
+              "type": "string"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "person_id": {
+              "format": "uuid",
+              "title": "Person Id",
+              "type": "string"
+            },
+            "role": {
+              "$ref": "#/$defs/PersonRole"
+            },
+            "times_seen": {
+              "minimum": 0,
+              "title": "Times Seen",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "person_id",
+            "name",
+            "role",
+            "first_seen",
+            "last_seen",
+            "times_seen"
+          ],
+          "title": "PersonSummary",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Body's answer to an identity tool call.",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/EnrollOutcome"
+        },
+        "person": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PersonSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "title": "EnrollResult",
+      "type": "object"
+    },
+    "ErrorReply": {
+      "additionalProperties": false,
+      "description": "Any request the daemon could not parse or refuses outright.",
+      "properties": {
+        "ok": {
+          "const": false,
+          "default": false,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "reason": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "ErrorReply",
+      "type": "object"
+    },
+    "FaceLost": {
+      "additionalProperties": false,
+      "description": "A tracked face disappeared for 3 s (payload of ``face_lost``).",
+      "properties": {
+        "seen_s": {
+          "minimum": 0,
+          "title": "Seen S",
+          "type": "number"
+        },
+        "track_id": {
+          "minimum": 0,
+          "title": "Track Id",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ts",
+        "track_id",
+        "seen_s"
+      ],
+      "title": "FaceLost",
+      "type": "object"
+    },
+    "FaceSeen": {
+      "$defs": {
+        "FaceMatch": {
+          "description": "Result band of matching a face against the gallery.",
+          "enum": [
+            "known",
+            "uncertain",
+            "unknown"
+          ],
+          "title": "FaceMatch",
+          "type": "string"
+        },
+        "PersonRole": {
+          "description": "Role of a gallery person. Owner is set only from the dashboard.",
+          "enum": [
+            "owner",
+            "guest"
+          ],
+          "title": "PersonRole",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A new stable primary face (body -> brain, payload of ``face_detected``).",
+      "properties": {
+        "bbox_area": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Bbox Area",
+          "type": "number"
+        },
+        "last_seen": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Seen"
+        },
+        "match": {
+          "$ref": "#/$defs/FaceMatch"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "other_faces": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Other Faces",
+          "type": "integer"
+        },
+        "person_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Person Id"
+        },
+        "quality_ok": {
+          "title": "Quality Ok",
+          "type": "boolean"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PersonRole"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "times_seen": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Times Seen",
+          "type": "integer"
+        },
+        "track_id": {
+          "minimum": 0,
+          "title": "Track Id",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ts",
+        "track_id",
+        "match",
+        "quality_ok",
+        "bbox_area"
+      ],
+      "title": "FaceSeen",
+      "type": "object"
+    },
+    "FindOutcome": {
+      "$defs": {
+        "TargetDescriptor": {
+          "additionalProperties": false,
+          "description": "target_parser output: what to look for.",
+          "properties": {
+            "attributes": {
+              "items": {
+                "maxLength": 30,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 5,
+              "title": "Attributes",
+              "type": "array"
+            },
+            "floor_level_plausible": {
+              "title": "Floor Level Plausible",
+              "type": "boolean"
+            },
+            "name": {
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "floor_level_plausible"
+          ],
+          "title": "TargetDescriptor",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Final result of one find session.",
+      "properties": {
+        "elapsed_s": {
+          "minimum": 0,
+          "title": "Elapsed S",
+          "type": "number"
+        },
+        "location_hint": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Location Hint"
+        },
+        "moves_used": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Moves Used",
+          "type": "integer"
+        },
+        "phase": {
+          "enum": [
+            "found",
+            "not_found",
+            "aborted"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "photo_frame_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Photo Frame Id"
+        },
+        "reason": {
+          "maxLength": 120,
+          "title": "Reason",
+          "type": "string"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/TargetDescriptor"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "target",
+        "phase",
+        "reason",
+        "location_hint",
+        "photo_frame_id",
+        "moves_used",
+        "elapsed_s"
+      ],
+      "title": "FindOutcome",
+      "type": "object"
+    },
+    "ForgetGrant": {
+      "additionalProperties": false,
+      "description": "Proof that the user confirmed \"forget me\" for ``person_id``.",
+      "properties": {
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "issued_at": {
+          "format": "date-time",
+          "title": "Issued At",
+          "type": "string"
+        },
+        "person_id": {
+          "format": "uuid",
+          "title": "Person Id",
+          "type": "string"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "utterance_id": {
+          "format": "uuid",
+          "title": "Utterance Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issued_at",
+        "expires_at",
+        "session_id",
+        "person_id",
+        "utterance_id"
+      ],
+      "title": "ForgetGrant",
+      "type": "object"
+    },
+    "Frame": {
+      "additionalProperties": false,
+      "description": "One camera frame. Find frames must have their faces blurred on the Pi.",
+      "properties": {
+        "faces_blurred": {
+          "title": "Faces Blurred",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "jpeg_b64": {
+          "maxLength": 400000,
+          "minLength": 4,
+          "title": "Jpeg B64",
+          "type": "string"
+        },
+        "pan_deg": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Pan Deg",
+          "type": "number"
+        },
+        "purpose": {
+          "enum": [
+            "find_scan",
+            "find_verify",
+            "dashboard"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "tilt_deg": {
+          "maximum": 70,
+          "minimum": -45,
+          "title": "Tilt Deg",
+          "type": "number"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "ts",
+        "jpeg_b64",
+        "pan_deg",
+        "tilt_deg",
+        "faces_blurred",
+        "purpose"
+      ],
+      "title": "Frame",
+      "type": "object"
+    },
+    "Headline": {
+      "additionalProperties": false,
+      "description": "One news headline from info-mcp.",
+      "properties": {
+        "published": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published"
+        },
+        "source": {
+          "maxLength": 80,
+          "title": "Source",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 2000,
+          "pattern": "^https?://",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "source",
+        "url",
+        "published"
+      ],
+      "title": "Headline",
+      "type": "object"
+    },
+    "HelloReply": {
+      "$defs": {
+        "SafetyState": {
+          "description": "States of the safety daemon's state machine.",
+          "enum": [
+            "boot",
+            "locked",
+            "ready",
+            "moving",
+            "estop",
+            "shutting_down"
+          ],
+          "title": "SafetyState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Answer to ``hello``. ``ok`` is False on a major-version mismatch.",
+      "properties": {
+        "daemon_version": {
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "Daemon Version",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/SafetyState"
+        }
+      },
+      "required": [
+        "ok",
+        "daemon_version",
+        "state"
+      ],
+      "title": "HelloReply",
+      "type": "object"
+    },
+    "LeaseReply": {
+      "additionalProperties": false,
+      "description": "Answer to a lease request.",
+      "properties": {
+        "expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires At"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "title": "LeaseReply",
+      "type": "object"
+    },
+    "LogEntry": {
+      "additionalProperties": false,
+      "description": "One logged project session.",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "tags": {
+          "items": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Tags",
+          "type": "array"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ts",
+        "text"
+      ],
+      "title": "LogEntry",
+      "type": "object"
+    },
+    "MotionCommand": {
+      "$defs": {
+        "MotionKind": {
+          "description": "What a motion command moves.",
+          "enum": [
+            "drive",
+            "arc",
+            "steer",
+            "pan_tilt",
+            "stop"
+          ],
+          "title": "MotionKind",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "One time-bounded actuator command. Caps are applied again by the daemon.",
+      "properties": {
+        "duration_ms": {
+          "default": 0,
+          "maximum": 5000,
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/MotionKind"
+        },
+        "lease_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lease Id"
+        },
+        "pan_deg": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pan Deg"
+        },
+        "speed": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": -100,
+          "title": "Speed",
+          "type": "integer"
+        },
+        "steer_deg": {
+          "default": 0,
+          "maximum": 45,
+          "minimum": -45,
+          "title": "Steer Deg",
+          "type": "number"
+        },
+        "tilt_deg": {
+          "anyOf": [
+            {
+              "maximum": 70,
+              "minimum": -45,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tilt Deg"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "title": "MotionCommand",
+      "type": "object"
+    },
+    "MotionResult": {
+      "$defs": {
+        "MotionOutcome": {
+          "description": "How the daemon handled a motion command.",
+          "enum": [
+            "completed",
+            "clamped",
+            "refused",
+            "interrupted"
+          ],
+          "title": "MotionOutcome",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Daemon's answer to a motion command, sent when it finishes or is refused.",
+      "properties": {
+        "applied_speed": {
+          "maximum": 100,
+          "minimum": -100,
+          "title": "Applied Speed",
+          "type": "integer"
+        },
+        "applied_steer_deg": {
+          "maximum": 45,
+          "minimum": -45,
+          "title": "Applied Steer Deg",
+          "type": "number"
+        },
+        "command_id": {
+          "format": "uuid",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "executed_ms": {
+          "maximum": 5000,
+          "minimum": 0,
+          "title": "Executed Ms",
+          "type": "integer"
+        },
+        "outcome": {
+          "$ref": "#/$defs/MotionOutcome"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command_id",
+        "outcome",
+        "executed_ms",
+        "applied_speed",
+        "applied_steer_deg"
+      ],
+      "title": "MotionResult",
+      "type": "object"
+    },
+    "NameCapture": {
+      "additionalProperties": false,
+      "description": "name_extractor output. Deliberately loose: re-validated with ``normalise_person_name``.",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 30,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        }
+      },
+      "title": "NameCapture",
+      "type": "object"
+    },
+    "OkReply": {
+      "$defs": {
+        "SafetyState": {
+          "description": "States of the safety daemon's state machine.",
+          "enum": [
+            "boot",
+            "locked",
+            "ready",
+            "moving",
+            "estop",
+            "shutting_down"
+          ],
+          "title": "SafetyState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Answer to ``resume`` and ``prepare_shutdown``.",
+      "properties": {
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/SafetyState"
+        }
+      },
+      "required": [
+        "ok",
+        "state"
+      ],
+      "title": "OkReply",
+      "type": "object"
+    },
+    "PersonSummary": {
+      "$defs": {
+        "PersonRole": {
+          "description": "Role of a gallery person. Owner is set only from the dashboard.",
+          "enum": [
+            "owner",
+            "guest"
+          ],
+          "title": "PersonRole",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The only identity shape that leaves the Pi.",
+      "properties": {
+        "first_seen": {
+          "format": "date-time",
+          "title": "First Seen",
+          "type": "string"
+        },
+        "last_seen": {
+          "format": "date-time",
+          "title": "Last Seen",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "person_id": {
+          "format": "uuid",
+          "title": "Person Id",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/PersonRole"
+        },
+        "times_seen": {
+          "minimum": 0,
+          "title": "Times Seen",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "person_id",
+        "name",
+        "role",
+        "first_seen",
+        "last_seen",
+        "times_seen"
+      ],
+      "title": "PersonSummary",
+      "type": "object"
+    },
+    "RobotEvent": {
+      "$defs": {
+        "EventType": {
+          "description": "Kinds of robot event.",
+          "enum": [
+            "robot_ready",
+            "face_detected",
+            "face_lost",
+            "estop",
+            "resumed",
+            "battery_low",
+            "shutdown_pending",
+            "obstacle",
+            "fault"
+          ],
+          "title": "EventType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "One event with a flat key/value payload.",
+      "properties": {
+        "data": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxProperties": 32,
+          "title": "Data",
+          "type": "object"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/EventType"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ts",
+        "type"
+      ],
+      "title": "RobotEvent",
+      "type": "object"
+    },
+    "RobotStatus": {
+      "$defs": {
+        "SafetyState": {
+          "description": "States of the safety daemon's state machine.",
+          "enum": [
+            "boot",
+            "locked",
+            "ready",
+            "moving",
+            "estop",
+            "shutting_down"
+          ],
+          "title": "SafetyState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Telemetry snapshot published at 10 Hz.",
+      "properties": {
+        "battery_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Battery Pct",
+          "type": "integer"
+        },
+        "battery_v": {
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Battery V",
+          "type": "number"
+        },
+        "camera_ok": {
+          "title": "Camera Ok",
+          "type": "boolean"
+        },
+        "cpu_temp_c": {
+          "maximum": 125,
+          "minimum": -40,
+          "title": "Cpu Temp C",
+          "type": "number"
+        },
+        "distance_cm": {
+          "anyOf": [
+            {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distance Cm"
+        },
+        "estop_reason": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Estop Reason"
+        },
+        "grayscale": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "maximum": 4095,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "maximum": 4095,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "maximum": 4095,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Grayscale"
+        },
+        "lease_active": {
+          "title": "Lease Active",
+          "type": "boolean"
+        },
+        "pan_deg": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Pan Deg",
+          "type": "number"
+        },
+        "safety_state": {
+          "$ref": "#/$defs/SafetyState"
+        },
+        "steer_deg": {
+          "maximum": 45,
+          "minimum": -45,
+          "title": "Steer Deg",
+          "type": "number"
+        },
+        "tilt_deg": {
+          "maximum": 70,
+          "minimum": -45,
+          "title": "Tilt Deg",
+          "type": "number"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "uptime_s": {
+          "minimum": 0,
+          "title": "Uptime S",
+          "type": "integer"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ts",
+        "safety_state",
+        "estop_reason",
+        "battery_v",
+        "battery_pct",
+        "distance_cm",
+        "grayscale",
+        "pan_deg",
+        "tilt_deg",
+        "steer_deg",
+        "camera_ok",
+        "cpu_temp_c",
+        "lease_active",
+        "uptime_s"
+      ],
+      "title": "RobotStatus",
+      "type": "object"
+    },
+    "SafetyRequest": {
+      "$defs": {
+        "EstopRequest": {
+          "additionalProperties": false,
+          "description": "Latch an E-STOP.",
+          "properties": {
+            "op": {
+              "const": "estop",
+              "default": "estop",
+              "title": "Op",
+              "type": "string"
+            },
+            "reason": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "title": "EstopRequest",
+          "type": "object"
+        },
+        "HeartbeatRequest": {
+          "additionalProperties": false,
+          "description": "Body heartbeat, every 250 ms.",
+          "properties": {
+            "op": {
+              "const": "heartbeat",
+              "default": "heartbeat",
+              "title": "Op",
+              "type": "string"
+            }
+          },
+          "title": "HeartbeatRequest",
+          "type": "object"
+        },
+        "HelloRequest": {
+          "additionalProperties": false,
+          "description": "First message from the body; the daemon checks the contract major version.",
+          "properties": {
+            "client": {
+              "const": "body",
+              "default": "body",
+              "title": "Client",
+              "type": "string"
+            },
+            "op": {
+              "const": "hello",
+              "default": "hello",
+              "title": "Op",
+              "type": "string"
+            },
+            "version": {
+              "pattern": "^\\d+\\.\\d+$",
+              "title": "Version",
+              "type": "string"
+            }
+          },
+          "required": [
+            "version"
+          ],
+          "title": "HelloRequest",
+          "type": "object"
+        },
+        "LeaseRequest": {
+          "additionalProperties": false,
+          "description": "Open, renew or close a motion lease.",
+          "properties": {
+            "lease_id": {
+              "format": "uuid",
+              "title": "Lease Id",
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "lease_open",
+                "lease_renew",
+                "lease_close"
+              ],
+              "title": "Op",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "lease_id"
+          ],
+          "title": "LeaseRequest",
+          "type": "object"
+        },
+        "MotionCommand": {
+          "additionalProperties": false,
+          "description": "One time-bounded actuator command. Caps are applied again by the daemon.",
+          "properties": {
+            "duration_ms": {
+              "default": 0,
+              "maximum": 5000,
+              "minimum": 0,
+              "title": "Duration Ms",
+              "type": "integer"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/MotionKind"
+            },
+            "lease_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lease Id"
+            },
+            "pan_deg": {
+              "anyOf": [
+                {
+                  "maximum": 90,
+                  "minimum": -90,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Pan Deg"
+            },
+            "speed": {
+              "default": 0,
+              "maximum": 100,
+              "minimum": -100,
+              "title": "Speed",
+              "type": "integer"
+            },
+            "steer_deg": {
+              "default": 0,
+              "maximum": 45,
+              "minimum": -45,
+              "title": "Steer Deg",
+              "type": "number"
+            },
+            "tilt_deg": {
+              "anyOf": [
+                {
+                  "maximum": 70,
+                  "minimum": -45,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tilt Deg"
+            },
+            "v": {
+              "default": "1.0",
+              "pattern": "^\\d+\\.\\d+$",
+              "title": "V",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind"
+          ],
+          "title": "MotionCommand",
+          "type": "object"
+        },
+        "MotionKind": {
+          "description": "What a motion command moves.",
+          "enum": [
+            "drive",
+            "arc",
+            "steer",
+            "pan_tilt",
+            "stop"
+          ],
+          "title": "MotionKind",
+          "type": "string"
+        },
+        "MotionRequest": {
+          "additionalProperties": false,
+          "description": "Execute one motion command; the reply is a ``MotionResult``.",
+          "properties": {
+            "command": {
+              "$ref": "#/$defs/MotionCommand"
+            },
+            "op": {
+              "const": "motion",
+              "default": "motion",
+              "title": "Op",
+              "type": "string"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "title": "MotionRequest",
+          "type": "object"
+        },
+        "PrepareShutdownRequest": {
+          "additionalProperties": false,
+          "description": "Lock motors, centre servos, then power off after 5 s.",
+          "properties": {
+            "op": {
+              "const": "prepare_shutdown",
+              "default": "prepare_shutdown",
+              "title": "Op",
+              "type": "string"
+            },
+            "reason": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "title": "PrepareShutdownRequest",
+          "type": "object"
+        },
+        "ResumeRequest": {
+          "additionalProperties": false,
+          "description": "Clear an E-STOP. Only humans hold the token; the brain never does.",
+          "properties": {
+            "human_token": {
+              "maxLength": 256,
+              "minLength": 16,
+              "title": "Human Token",
+              "type": "string"
+            },
+            "op": {
+              "const": "resume",
+              "default": "resume",
+              "title": "Op",
+              "type": "string"
+            }
+          },
+          "required": [
+            "human_token"
+          ],
+          "title": "ResumeRequest",
+          "type": "object"
+        },
+        "StatusRequest": {
+          "additionalProperties": false,
+          "description": "Ask for one ``RobotStatus``.",
+          "properties": {
+            "op": {
+              "const": "status",
+              "default": "status",
+              "title": "Op",
+              "type": "string"
+            }
+          },
+          "title": "StatusRequest",
+          "type": "object"
+        },
+        "SubscribeRequest": {
+          "additionalProperties": false,
+          "description": "Stream ``RobotStatus`` (10 Hz) and ``RobotEvent`` on this connection.",
+          "properties": {
+            "op": {
+              "const": "subscribe",
+              "default": "subscribe",
+              "title": "Op",
+              "type": "string"
+            }
+          },
+          "title": "SubscribeRequest",
+          "type": "object"
+        }
+      },
+      "discriminator": {
+        "mapping": {
+          "estop": "#/$defs/EstopRequest",
+          "heartbeat": "#/$defs/HeartbeatRequest",
+          "hello": "#/$defs/HelloRequest",
+          "lease_close": "#/$defs/LeaseRequest",
+          "lease_open": "#/$defs/LeaseRequest",
+          "lease_renew": "#/$defs/LeaseRequest",
+          "motion": "#/$defs/MotionRequest",
+          "prepare_shutdown": "#/$defs/PrepareShutdownRequest",
+          "resume": "#/$defs/ResumeRequest",
+          "status": "#/$defs/StatusRequest",
+          "subscribe": "#/$defs/SubscribeRequest"
+        },
+        "propertyName": "op"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/HelloRequest"
+        },
+        {
+          "$ref": "#/$defs/HeartbeatRequest"
+        },
+        {
+          "$ref": "#/$defs/MotionRequest"
+        },
+        {
+          "$ref": "#/$defs/LeaseRequest"
+        },
+        {
+          "$ref": "#/$defs/StatusRequest"
+        },
+        {
+          "$ref": "#/$defs/EstopRequest"
+        },
+        {
+          "$ref": "#/$defs/ResumeRequest"
+        },
+        {
+          "$ref": "#/$defs/PrepareShutdownRequest"
+        },
+        {
+          "$ref": "#/$defs/SubscribeRequest"
+        }
+      ]
+    },
+    "SceneVerdict": {
+      "$defs": {
+        "Detection": {
+          "additionalProperties": false,
+          "description": "scene_judge's verdict for one frame.",
+          "properties": {
+            "bbox": {
+              "anyOf": [
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bbox"
+            },
+            "confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "title": "Confidence",
+              "type": "number"
+            },
+            "frame_id": {
+              "format": "uuid",
+              "title": "Frame Id",
+              "type": "string"
+            },
+            "location_hint": {
+              "maxLength": 120,
+              "title": "Location Hint",
+              "type": "string"
+            },
+            "present": {
+              "title": "Present",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "frame_id",
+            "present",
+            "confidence",
+            "bbox",
+            "location_hint"
+          ],
+          "title": "Detection",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "scene_judge output: one detection per input frame (≤ 7 frames per call).",
+      "properties": {
+        "detections": {
+          "items": {
+            "$ref": "#/$defs/Detection"
+          },
+          "maxItems": 7,
+          "title": "Detections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "detections"
+      ],
+      "title": "SceneVerdict",
+      "type": "object"
+    },
+    "SearchAction": {
+      "$defs": {
+        "SearchActionType": {
+          "description": "The only actions search_strategist may propose.",
+          "enum": [
+            "rescan_tilt_up",
+            "rescan_tilt_down",
+            "advance",
+            "reverse",
+            "turn_left",
+            "turn_right",
+            "give_up"
+          ],
+          "title": "SearchActionType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "search_strategist output. Shape is checked here; MotionGuard checks safety.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/SearchActionType"
+        },
+        "distance_cm": {
+          "anyOf": [
+            {
+              "maximum": 60,
+              "minimum": 5,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance Cm"
+        },
+        "rationale": {
+          "maxLength": 200,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "turn_deg": {
+          "anyOf": [
+            {
+              "enum": [
+                45,
+                90
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Turn Deg"
+        }
+      },
+      "required": [
+        "action",
+        "rationale"
+      ],
+      "title": "SearchAction",
+      "type": "object"
+    },
+    "SpeakDone": {
+      "additionalProperties": false,
+      "description": "Voice gateway finished (or was interrupted while) speaking a request.",
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "interrupted": {
+          "title": "Interrupted",
+          "type": "boolean"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "interrupted"
+      ],
+      "title": "SpeakDone",
+      "type": "object"
+    },
+    "SpeakRequest": {
+      "additionalProperties": false,
+      "description": "Text for the voice gateway to speak (brain -> voice gateway).",
+      "properties": {
+        "expect": {
+          "default": "any",
+          "enum": [
+            "any",
+            "short"
+          ],
+          "title": "Expect",
+          "type": "string"
+        },
+        "follow_up_s": {
+          "default": 10,
+          "maximum": 30,
+          "minimum": 0,
+          "title": "Follow Up S",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "interruptible": {
+          "default": true,
+          "title": "Interruptible",
+          "type": "boolean"
+        },
+        "open_follow_up": {
+          "default": true,
+          "title": "Open Follow Up",
+          "type": "boolean"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "SpeakRequest",
+      "type": "object"
+    },
+    "StateReply": {
+      "$defs": {
+        "SafetyState": {
+          "description": "States of the safety daemon's state machine.",
+          "enum": [
+            "boot",
+            "locked",
+            "ready",
+            "moving",
+            "estop",
+            "shutting_down"
+          ],
+          "title": "SafetyState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Answer to ``heartbeat`` and ``estop``.",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/SafetyState"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "StateReply",
+      "type": "object"
+    },
+    "TargetDescriptor": {
+      "additionalProperties": false,
+      "description": "target_parser output: what to look for.",
+      "properties": {
+        "attributes": {
+          "items": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Attributes",
+          "type": "array"
+        },
+        "floor_level_plausible": {
+          "title": "Floor Level Plausible",
+          "type": "boolean"
+        },
+        "name": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "floor_level_plausible"
+      ],
+      "title": "TargetDescriptor",
+      "type": "object"
+    },
+    "Utterance": {
+      "additionalProperties": false,
+      "description": "A transcribed user utterance (voice gateway -> brain). Audio never leaves the Air.",
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "in_follow_up": {
+          "title": "In Follow Up",
+          "type": "boolean"
+        },
+        "stt_confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Stt Confidence",
+          "type": "number"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "v": {
+          "default": "1.0",
+          "pattern": "^\\d+\\.\\d+$",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "ts",
+        "text",
+        "stt_confidence",
+        "in_follow_up"
+      ],
+      "title": "Utterance",
+      "type": "object"
+    },
+    "VoiceMessage": {
+      "$defs": {
+        "PingMsg": {
+          "additionalProperties": false,
+          "description": "WebSocket keep-alive request.",
+          "properties": {
+            "type": {
+              "const": "ping",
+              "default": "ping",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "title": "PingMsg",
+          "type": "object"
+        },
+        "PongMsg": {
+          "additionalProperties": false,
+          "description": "WebSocket keep-alive reply.",
+          "properties": {
+            "type": {
+              "const": "pong",
+              "default": "pong",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "title": "PongMsg",
+          "type": "object"
+        },
+        "SpeakDone": {
+          "additionalProperties": false,
+          "description": "Voice gateway finished (or was interrupted while) speaking a request.",
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "interrupted": {
+              "title": "Interrupted",
+              "type": "boolean"
+            },
+            "v": {
+              "default": "1.0",
+              "pattern": "^\\d+\\.\\d+$",
+              "title": "V",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "interrupted"
+          ],
+          "title": "SpeakDone",
+          "type": "object"
+        },
+        "SpeakDoneMsg": {
+          "additionalProperties": false,
+          "description": "WebSocket envelope: speak_done.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/SpeakDone"
+            },
+            "type": {
+              "const": "speak_done",
+              "default": "speak_done",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "title": "SpeakDoneMsg",
+          "type": "object"
+        },
+        "SpeakMsg": {
+          "additionalProperties": false,
+          "description": "WebSocket envelope: speak.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/SpeakRequest"
+            },
+            "type": {
+              "const": "speak",
+              "default": "speak",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "title": "SpeakMsg",
+          "type": "object"
+        },
+        "SpeakRequest": {
+          "additionalProperties": false,
+          "description": "Text for the voice gateway to speak (brain -> voice gateway).",
+          "properties": {
+            "expect": {
+              "default": "any",
+              "enum": [
+                "any",
+                "short"
+              ],
+              "title": "Expect",
+              "type": "string"
+            },
+            "follow_up_s": {
+              "default": 10,
+              "maximum": 30,
+              "minimum": 0,
+              "title": "Follow Up S",
+              "type": "integer"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "interruptible": {
+              "default": true,
+              "title": "Interruptible",
+              "type": "boolean"
+            },
+            "open_follow_up": {
+              "default": true,
+              "title": "Open Follow Up",
+              "type": "boolean"
+            },
+            "text": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Text",
+              "type": "string"
+            },
+            "v": {
+              "default": "1.0",
+              "pattern": "^\\d+\\.\\d+$",
+              "title": "V",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "text"
+          ],
+          "title": "SpeakRequest",
+          "type": "object"
+        },
+        "StateMsg": {
+          "additionalProperties": false,
+          "description": "WebSocket envelope: voice gateway state change.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/VoiceStatePayload"
+            },
+            "type": {
+              "const": "state",
+              "default": "state",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "title": "StateMsg",
+          "type": "object"
+        },
+        "Utterance": {
+          "additionalProperties": false,
+          "description": "A transcribed user utterance (voice gateway -> brain). Audio never leaves the Air.",
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "in_follow_up": {
+              "title": "In Follow Up",
+              "type": "boolean"
+            },
+            "stt_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "title": "Stt Confidence",
+              "type": "number"
+            },
+            "text": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "Text",
+              "type": "string"
+            },
+            "ts": {
+              "format": "date-time",
+              "title": "Ts",
+              "type": "string"
+            },
+            "v": {
+              "default": "1.0",
+              "pattern": "^\\d+\\.\\d+$",
+              "title": "V",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "ts",
+            "text",
+            "stt_confidence",
+            "in_follow_up"
+          ],
+          "title": "Utterance",
+          "type": "object"
+        },
+        "UtteranceMsg": {
+          "additionalProperties": false,
+          "description": "WebSocket envelope: utterance.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/Utterance"
+            },
+            "type": {
+              "const": "utterance",
+              "default": "utterance",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "title": "UtteranceMsg",
+          "type": "object"
+        },
+        "VoiceState": {
+          "description": "Turn-taking states of the voice gateway (DESIGN §7.2).",
+          "enum": [
+            "IDLE",
+            "LISTENING",
+            "TRANSCRIBING",
+            "WAITING",
+            "SPEAKING",
+            "FOLLOW_UP"
+          ],
+          "title": "VoiceState",
+          "type": "string"
+        },
+        "VoiceStatePayload": {
+          "additionalProperties": false,
+          "description": "Payload of a `state` message.",
+          "properties": {
+            "state": {
+              "$ref": "#/$defs/VoiceState"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "title": "VoiceStatePayload",
+          "type": "object"
+        }
+      },
+      "discriminator": {
+        "mapping": {
+          "ping": "#/$defs/PingMsg",
+          "pong": "#/$defs/PongMsg",
+          "speak": "#/$defs/SpeakMsg",
+          "speak_done": "#/$defs/SpeakDoneMsg",
+          "state": "#/$defs/StateMsg",
+          "utterance": "#/$defs/UtteranceMsg"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/UtteranceMsg"
+        },
+        {
+          "$ref": "#/$defs/SpeakMsg"
+        },
+        {
+          "$ref": "#/$defs/SpeakDoneMsg"
+        },
+        {
+          "$ref": "#/$defs/StateMsg"
+        },
+        {
+          "$ref": "#/$defs/PingMsg"
+        },
+        {
+          "$ref": "#/$defs/PongMsg"
+        }
+      ]
+    },
+    "WeatherSummary": {
+      "additionalProperties": false,
+      "description": "Today's weather from Open-Meteo.",
+      "properties": {
+        "condition": {
+          "maxLength": 60,
+          "title": "Condition",
+          "type": "string"
+        },
+        "high_c": {
+          "maximum": 60,
+          "minimum": -60,
+          "title": "High C",
+          "type": "number"
+        },
+        "low_c": {
+          "maximum": 60,
+          "minimum": -60,
+          "title": "Low C",
+          "type": "number"
+        },
+        "precip_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Precip Pct",
+          "type": "integer"
+        },
+        "temp_c": {
+          "maximum": 60,
+          "minimum": -60,
+          "title": "Temp C",
+          "type": "number"
+        }
+      },
+      "required": [
+        "temp_c",
+        "high_c",
+        "low_c",
+        "condition",
+        "precip_pct"
+      ],
+      "title": "WeatherSummary",
+      "type": "object"
+    }
+  }
+}
