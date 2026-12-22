@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+.import_linter_cache/
+
+# Secrets — never committed (DESIGN §15.3)
+*.pem
+*.key
+*.crt
+.env
+.env.*
+secrets/
+human_token
+
+# Face data — never committed (DESIGN §6.5)
+gallery.db
+*.onnx
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
